@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html lang="id"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>JAWARA POS - Loader Foto</title>
+<style>body{font-family:sans-serif;background:#FFF8E1;margin:0;padding:16px}
+h1{color:#E65100} .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px}
+.card{background:#fff;border-radius:12px;padding:10px;box-shadow:0 2px 8px #0001;text-align:center}
+.card img{width:100%;height:110px;object-fit:cover;border-radius:8px;background:#eee}
+button{background:#E65100;color:#fff;border:0;padding:12px 18px;border-radius:10px;font-size:16px}
+input{margin:12px 0}</style></head>
+<body>
+<h1>🍢 JAWARA POS - Loader Foto</h1>
+<p>1. Pencet tombol di bawah, pilih file <b>Backup_JAWARA...json</b> kamu.<br>2. Foto + Sales langsung muncul. Ini permanen di HP ini selama tidak dihapus cache.</p>
+<input type="file" id="f" accept=".json,.txt">
+<div id="info"></div><div class="grid" id="grid"></div>
+<script>
+document.getElementById('f').addEventListener('change',e=>{
+let r=new FileReader();
+r.onload=()=>{
+try{
+let d=JSON.parse(r.result);
+let menu=d.menu||[], sales=d.sales||[];
+let total=sales.reduce((a,s)=>a+(s.total||0),0);
+document.getElementById('info').innerHTML='<h3>Menu: '+menu.length+' | Foto: '+menu.filter(m=>m.photo&&m.photo.length>500).length+' | Sales: '+sales.length+' | Total: Rp '+total.toLocaleString('id-ID')+'</h3>';
+document.getElementById('grid').innerHTML=menu.map(m=>'<div class="card">'+(m.photo?'<img src="'+m.photo+'">':'<div style="height:110px;background:#eee;border-radius:8px;line-height:110px">No Foto</div>')+'<b>'+m.name+'</b><br>Rp '+(m.price||0).toLocaleString('id-ID')+'<br><small>'+(m.category||'')+'</small></div>').join('');
+localStorage.setItem('jawara_backup',JSON.stringify({menu:menu,sales:sales}));
+alert('BERHASIL BEB! '+menu.length+' menu + foto udah ke-load!');
+}catch(err){alert('File salah beb, pilih file Backup_JAWARA .json yang asli! '+err)}
+};
+r.readAsText(e.target.files[0]);
+});
+let old=localStorage.getItem('jawara_backup');
+if(old){let d=JSON.parse(old);document.getElementById('info').innerHTML='<h3>Data tersimpan: '+d.menu.length+' menu | '+d.sales.length+' sales</h3>';document.getElementById('grid').innerHTML=d.menu.map(m=>'<div class="card">'+(m.photo?'<img src="'+m.photo+'">':'')+'<b>'+m.name+'</b></div>').join('');}
+</script></body></html>
